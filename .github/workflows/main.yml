@@ -6,6 +6,8 @@ on:
       - upload
     paths:
       - '**/*.zip'
+      
+  workflow_dispatch:  
 
 permissions:
   contents: write
