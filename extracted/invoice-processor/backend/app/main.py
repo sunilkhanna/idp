@@ -544,6 +544,6 @@ async def lifespan(app):
 
 
 app = Starlette(routes=routes, lifespan=lifespan, middleware=[
-    Middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:5173").split(","),
+    Middleware(CORSMiddleware, allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:5173,https://idp-frontend-ofj3.onrender.com").split(","),
                allow_methods=["*"], allow_headers=["*"]),
 ])
