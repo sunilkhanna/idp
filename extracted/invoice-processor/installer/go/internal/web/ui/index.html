@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Invoice Processor Setup</title>
+<style>
+:root{--bg:#f4f6fb;--panel:#fff;--ink:#16202e;--muted:#5d6b7e;--line:#dfe4ee;--brand:#2f5bea;--brand-ink:#fff;--ok:#16a34a;--bad:#d92d3a;--warn:#b7791f;--soft:#eef2ff}
+@media (prefers-color-scheme:dark){:root{--bg:#10151e;--panel:#18202c;--ink:#e8edf6;--muted:#9aa8bc;--line:#2a3547;--brand:#6c8cff;--brand-ink:#0b1020;--ok:#3ccf6e;--bad:#ff6b76;--warn:#e0a84a;--soft:#1e2842}}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;display:flex;justify-content:center}
+.wrap{width:100%;max-width:760px;padding:28px 28px 20px;display:flex;flex-direction:column;min-height:100%}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:46px;height:46px;border-radius:12px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-weight:700;font-size:20px;flex:none}
+h1{font-size:22px;margin:0;line-height:1.2}
+.sub{color:var(--muted);font-size:13px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.card+.card{margin-top:14px}
+h2{font-size:15px;margin:0 0 10px}
+label{display:block;font-weight:600;font-size:13px;margin-bottom:5px}
+input[type=text],input[type=number]{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
+input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:stretch}
+.row>input{flex:1}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;margin:10px 0 0;cursor:pointer}
+.check input{margin-top:4px;width:16px;height:16px;accent-color:var(--brand)}
+.check small{display:block;color:var(--muted)}
+button{font:inherit;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:9px 16px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--brand)}
+button.primary{background:var(--brand);color:var(--brand-ink);border-color:var(--brand);font-weight:600;padding:11px 26px}
+button:disabled{opacity:.55;cursor:default}
+.actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+ul.what{margin:0;padding:0;list-style:none;display:grid;gap:7px;font-size:14px}
+ul.what li{display:flex;gap:10px}
+ul.what li::before{content:"✓";color:var(--ok);font-weight:700}
+ul.what span{color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:12px}
+.banner{border-radius:10px;padding:10px 12px;font-size:14px;margin-bottom:14px;background:var(--soft)}
+.banner.bad{background:color-mix(in srgb,var(--bad) 13%,var(--panel));color:var(--ink);border:1px solid color-mix(in srgb,var(--bad) 45%,transparent)}
+.err{color:var(--bad);font-size:13px;margin-top:6px;min-height:1px}
+.bar{height:14px;border-radius:999px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;width:0;background:var(--brand);border-radius:999px;transition:width .35s ease}
+.bar.ok>i{background:var(--ok)}.bar.bad>i{background:var(--bad)}
+.pct{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin:7px 0 14px}
+.pct b{color:var(--ink);font-size:20px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+ol.steps li{display:grid;grid-template-columns:24px 1fr;gap:8px;padding:6px 4px;border-radius:8px;font-size:14px;color:var(--muted)}
+ol.steps li.running{color:var(--ink);background:var(--soft);font-weight:600}
+ol.steps li.done,ol.steps li.skipped{color:var(--ink)}
+ol.steps li.error{color:var(--bad);font-weight:600}
+.ic{width:20px;height:20px;display:grid;place-items:center;font-size:13px;font-weight:700}
+.done .ic{color:var(--ok)}.skipped .ic{color:var(--muted)}.error .ic{color:var(--bad)}
+.pend .ic::before{content:"○"}.done .ic::before{content:"✓"}.skipped .ic::before{content:"–"}.error .ic::before{content:"✕"}
+.spin{width:15px;height:15px;border:2px solid var(--line);border-top-color:var(--brand);border-radius:50%;animation:s .8s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+.d{display:block;font-weight:400;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+details{margin-top:14px}
+summary{cursor:pointer;color:var(--muted);font-size:13px}
+pre{margin:8px 0 0;max-height:190px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:10px;font:12px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.big{font-size:44px;line-height:1;margin-bottom:8px}
+.center{text-align:center}
+.hide{display:none!important}
+footer{margin-top:auto;padding-top:16px;color:var(--muted);font-size:12px;text-align:center}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}.bar>i{transition:none}}
+@media (max-width:560px){.wrap{padding:18px 14px}.actions{justify-content:stretch}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">IP</div>
+    <div><h1 id="title">Invoice Processor Setup</h1><div class="sub" id="subtitle"></div></div>
+  </header>
+
+  <!-- 1. options -->
+  <main id="v-options" class="hide">
+    <div id="existing" class="banner hide"></div>
+    <section class="card" id="what">
+      <h2>What will be installed</h2>
+      <ul class="what">
+        <li>Invoice Processor, the app that reads invoices and shows what it found <span>(about 5 MB)</span></li>
+        <li>Python runtime and libraries <span>(about 400 MB, the libraries are downloaded)</span></li>
+        <li>Tesseract OCR engine <span>(about 150 MB)</span></li>
+        <li>PDF tools (Poppler) <span>(about 60 MB)</span></li>
+      </ul>
+      <p class="note" id="net"></p>
+      <p class="note" id="trial" style="display:none"></p>
+    </section>
+    <section class="card">
+      <h2>Options</h2>
+      <label for="dir">Install folder</label>
+      <div class="row"><input id="dir" type="text" spellcheck="false" autocomplete="off"><button type="button" id="browse">Browse…</button></div>
+      <div class="err" id="direrr" role="alert"></div>
+      <label class="check"><input type="checkbox" id="desktop" checked><span>Create a desktop shortcut</span></label>
+      <label class="check"><input type="checkbox" id="rapid"><span>Also install the RapidOCR engine<small>A second reader that can help with hard documents. About 100 MB more, needs internet.</small></span></label>
+      <details><summary>Advanced</summary>
+        <label for="port" style="margin-top:10px">Port the app listens on (this computer only)</label>
+        <input id="port" type="number" min="1024" max="65535" style="max-width:140px">
+      </details>
+    </section>
+    <div class="actions"><button id="cancel1">Cancel</button><button class="primary" id="install">Install</button></div>
+  </main>
+
+  <!-- 1b. uninstall confirm -->
+  <main id="v-confirm" class="hide">
+    <section class="card">
+      <h2>Remove Invoice Processor?</h2>
+      <p style="margin:0 0 6px">This removes the program, its shortcuts, and the Tesseract copy installed with it.</p>
+      <p class="note" id="where" style="margin-top:0"></p>
+      <label class="check"><input type="checkbox" id="wipe"><span>Also delete my documents and learned layouts<small>This cannot be undone. Leave it unticked to keep them for a future install.</small></span></label>
+    </section>
+    <div class="actions"><button id="cancel2">Cancel</button><button class="primary" id="uninstall">Uninstall</button></div>
+  </main>
+
+  <!-- 2. progress / 3. result -->
+  <main id="v-progress" class="hide">
+    <section class="card">
+      <div id="banner" class="banner bad hide" role="alert"></div>
+      <div class="center hide" id="okmark"><div class="big" aria-hidden="true">🎉</div><h2 id="oktitle" style="font-size:18px"></h2><p class="note" id="oktext" style="margin:0 0 14px"></p></div>
+      <div class="pct"><b id="pct">0%</b><span id="cur"></span><span id="el"></span></div>
+      <div class="bar" id="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+      <ol class="steps" id="steps" style="margin-top:14px"></ol>
+      <details id="logbox"><summary>Show details</summary><pre id="log"></pre></details>
+      <p class="note hide" id="logpath"></p>
+    </section>
+    <div class="actions" id="act-run"><span class="note" style="margin:auto auto auto 0">Please keep this window open. It is safe to use other programs meanwhile.</span></div>
+    <div class="actions hide" id="act-done"><button id="close1">Close</button><button class="primary" id="launch">Launch Invoice Processor</button></div>
+    <div class="actions hide" id="act-fail"><button id="copy">Copy log</button><button id="close2">Close</button><button class="primary" id="retry">Retry</button></div>
+    <div class="actions hide" id="act-undone"><button class="primary" id="close3">Close</button></div>
+  </main>
+
+  <footer id="foot"></footer>
+</div>
+<script>
+"use strict";
+const T = new URLSearchParams(location.search).get("t") || "";
+const $ = id => document.getElementById(id);
+const api = async (path, body) => {
+  const r = await fetch(path, {method: body === undefined ? "GET" : "POST", headers: {"X-Token": T, "Content-Type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
+  if (!r.ok) throw new Error((await r.text()) || r.statusText);
+  return r.json();
+};
+let S = null, since = 0, logLines = [], lastView = "", timer = null, gone = 0;
+
+function show(id) {
+  for (const v of ["v-options", "v-confirm", "v-progress"]) $(v).classList.toggle("hide", v !== id);
+}
+const fmt = s => { s = Math.round(s); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+function renderSteps(steps) {
+  const ol = $("steps");
+  if (ol.children.length !== steps.length) ol.innerHTML = steps.map(() => "<li><span class='ic'></span><span><span class='t'></span><span class='d'></span></span></li>").join("");
+  steps.forEach((st, i) => {
+    const li = ol.children[i], pend = st.state === "pending";
+    li.className = pend ? "pend" : st.state;
+    const ic = li.querySelector(".ic");
+    if (st.state === "running") { if (!ic.firstChild) ic.innerHTML = "<span class='spin'></span>"; } else ic.innerHTML = "";
+    li.querySelector(".t").textContent = st.title;
+    const d = li.querySelector(".d");
+    d.textContent = st.state === "skipped" ? "Skipped: " + st.detail : st.detail;
+    d.style.display = st.detail ? "block" : "none";
+  });
+}
+
+function render() {
+  const p = S.progress, uninstall = S.mode === "uninstall";
+  $("subtitle").textContent = (uninstall ? "Uninstall" : "Setup") + " · version " + S.version + (S.trialPageLimit ? " · TRIAL (max " + S.trialPageLimit + " pages/document)" : "");
+  $("title").textContent = uninstall ? "Uninstall Invoice Processor" : "Invoice Processor Setup";
+  document.title = $("title").textContent;
+  $("foot").textContent = S.platform && !/^Windows/.test(S.platform) ? "Running in " + S.platform + " mode: nothing real is installed." : "";
+  const phase = p.state;
+  let view = phase === "idle" ? (uninstall ? "confirm" : "options") : "progress";
+  if (view !== lastView) {
+    lastView = view;
+    if (view === "options") initOptions();
+    if (view === "confirm") { $("where").textContent = "Folder: " + S.defaults.installDir; }
+    show(view === "options" ? "v-options" : view === "confirm" ? "v-confirm" : "v-progress");
+  }
+  if (view !== "progress") return;
+  const pct = Math.floor(p.percent);
+  $("pct").textContent = pct + "%";
+  $("fill").style.width = p.percent + "%";
+  $("bar").setAttribute("aria-valuenow", pct);
+  $("bar").className = "bar" + (phase === "done" ? " ok" : phase === "failed" ? " bad" : "");
+  $("cur").textContent = phase === "running" ? p.current : "";
+  $("el").textContent = "Elapsed " + fmt(p.elapsed);
+  renderSteps(p.steps);
+  if (p.log && p.log.length) { logLines.push(...p.log); const pre = $("log"), stick = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8; pre.textContent = logLines.join("\n"); if (stick) pre.scrollTop = pre.scrollHeight; }
+  since = p.logNext;
+  const running = phase === "running", done = phase === "done", failed = phase === "failed";
+  $("act-run").classList.toggle("hide", !running);
+  $("act-done").classList.toggle("hide", !(done && !uninstall));
+  $("act-undone").classList.toggle("hide", !(done && uninstall));
+  $("act-fail").classList.toggle("hide", !failed);
+  $("okmark").classList.toggle("hide", !done);
+  $("banner").classList.toggle("hide", !failed);
+  $("logpath").classList.toggle("hide", !failed || !S.logPath);
+  if (failed) { $("banner").textContent = p.error; $("logpath").textContent = "A full log was saved to " + S.logPath; $("logbox").open = true; }
+  if (done) {
+    $("oktitle").textContent = uninstall ? "Invoice Processor was removed" : "Invoice Processor is installed";
+    $("oktext").textContent = uninstall ? "Thank you for trying it." : "Open it from the Start menu or the desktop shortcut. It runs on this computer only; nothing is sent anywhere.";
+  }
+}
+
+function initOptions() {
+  const d = S.defaults;
+  $("dir").value = d.installDir; $("port").value = d.port; $("desktop").checked = d.desktopShortcut; $("rapid").checked = false;
+  const ex = S.existing;
+  $("existing").classList.toggle("hide", !ex.dir);
+  if (ex.dir) $("existing").textContent = "Invoice Processor " + ex.version + " is already installed in " + ex.dir + ". Setup will update it and keep your documents and learned layouts.";
+  $("net").textContent = S.offline ? "This installer contains everything it needs; no internet connection is required." : "An internet connection is needed during setup to download the Python libraries (about 150 MB).";
+  if (S.trialPageLimit) { $("trial").style.display = "block"; $("trial").textContent = "This is a trial build: documents over " + S.trialPageLimit + " pages will be refused."; }
+  $("install").textContent = ex.dir ? "Update" : "Install";
+}
+
+async function poll() {
+  try {
+    S = await api("/api/state?since=" + since);
+    gone = 0;
+    render();
+  } catch (e) {
+    if (++gone > 4 && S) { document.body.innerHTML = "<div class='wrap'><div class='card center'><h2>Setup has closed</h2><p class='note'>You can close this window.</p></div></div>"; clearInterval(timer); return; }
+  }
+  const running = S && S.progress.state === "running";
+  clearTimeout(timer); timer = setTimeout(poll, running ? 450 : 1500);
+}
+
+async function begin() {
+  $("direrr").textContent = "";
+  const o = {installDir: $("dir").value.trim(), port: parseInt($("port").value, 10) || 8000, desktopShortcut: $("desktop").checked, rapidocr: $("rapid").checked, keepData: !$("wipe").checked};
+  logLines = []; since = 0; $("log").textContent = ""; $("steps").innerHTML = "";
+  try { await api("/api/start", o); lastView = ""; poll(); } catch (e) { $("direrr").textContent = String(e.message || e); }
+}
+
+$("install").onclick = begin;
+$("uninstall").onclick = begin;
+$("retry").onclick = begin;
+$("browse").onclick = async () => {
+  try { const r = await api("/api/browse?start=" + encodeURIComponent($("dir").value)); if (r.path) { $("dir").value = r.path.replace(/[\\\/]+$/, "") + (/invoice/i.test(r.path) ? "" : "\\Invoice Processor"); } else if (r.error) $("direrr").textContent = r.error; } catch (e) {}
+};
+$("dir").addEventListener("keydown", e => { if (e.key === "Enter") begin(); });
+for (const id of ["cancel1", "cancel2", "close1", "close2", "close3"]) $(id).onclick = () => { api("/api/quit", {}).catch(() => {}); setTimeout(() => { window.close(); }, 200); };
+$("launch").onclick = async () => { try { await api("/api/launch", {}); } catch (e) {} api("/api/quit", {}).catch(() => {}); setTimeout(() => window.close(), 300); };
+$("copy").onclick = async () => { try { await navigator.clipboard.writeText(logLines.join("\n")); $("copy").textContent = "Copied"; } catch (e) { $("logbox").open = true; } };
+poll();
+</script>
+</body>
+</html>

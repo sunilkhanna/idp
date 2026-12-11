@@ -1,0 +1,15 @@
+# Optional extra OCR engines. Install ONLY the ones you want, e.g.:   pip install rapidocr-onnxruntime
+# Restart the backend afterwards; installed engines appear automatically in the engine picker.
+#
+# RapidOCR  - lightest (ONNX Runtime, no PyTorch). Best first upgrade over Tesseract for printed documents.
+rapidocr-onnxruntime
+#
+# EasyOCR   - PyTorch. Robust on phone photos / skewed / noisy scans.   (~1 GB with PyTorch; models download on first use)
+# easyocr
+#
+# PaddleOCR - PaddlePaddle. Dense documents, tables, many languages.
+# paddlepaddle
+# paddleocr
+#
+# docTR     - word-level boxes; needs PyTorch or TensorFlow.
+# python-doctr[torch]

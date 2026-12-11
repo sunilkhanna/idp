@@ -1,0 +1,3 @@
+# Optional: connectors that need extra packages. Install what you use, then restart.
+paramiko>=3.4      # SFTP
+boto3>=1.34        # Amazon S3 / S3-compatible

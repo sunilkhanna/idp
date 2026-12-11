@@ -1,0 +1,13 @@
+services:
+  invoice-processor:
+    build: .
+    ports: ["8000:8000"]
+    volumes:
+      - invoice-data:/data
+      - ./inbox:/inbox          # drop invoices here; they are read automatically and wait in the Inbox for review
+    environment:
+      WATCH_DIR: /inbox         # remove these three lines to configure the folder from the Inbox screen instead
+      WATCH_AFTER: move         # move | keep | delete
+      WATCH_ENGINE: default     # or auto, rapidocr, easyocr, ...
+volumes:
+  invoice-data:
